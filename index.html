@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>99 Nights in the Forest</title>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #777; /* gray ground */
+    }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <script type="module">
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    // ====== PLAYER & CAMERA ======
+    let player = { x: 0, y: 0, angle: 0 };
+    const speed = 0.1;
+    let keys = {};
+
+    window.addEventListener("keydown", e => keys[e.key.toLowerCase()] = true);
+    window.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
+
+    window.addEventListener("mousemove", e => {
+      player.angle += e.movementX * 0.002;
+    });
+
+    // ====== EQUIPPED ITEMS ======
+    const axeImg = new Image();
+    axeImg.src = "axe.png"; // transparent PNG
+    const sackImg = new Image();
+    sackImg.src = "sack.png"; // transparent PNG
+
+    let equipped = "axe"; // start with axe
+    window.addEventListener("keydown", e => {
+      if (e.key === "1") equipped = "axe";
+      if (e.key === "2") equipped = "sack";
+    });
+
+    // ====== DRAW ======
+    function update() {
+      // Movement relative to camera angle
+      const forward = keys["w"] ? 1 : keys["s"] ? -1 : 0;
+      const strafe = keys["d"] ? 1 : keys["a"] ? -1 : 0;
+
+      player.x += Math.cos(player.angle) * forward * speed;
+      player.y += Math.sin(player.angle) * forward * speed;
+      player.x += Math.cos(player.angle + Math.PI/2) * strafe * speed;
+      player.y += Math.sin(player.angle + Math.PI/2) * strafe * speed;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // (for now just gray floor, we’ll add world later)
+      ctx.fillStyle = "#777";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Draw equipped tool (like Minecraft/Roblox)
+      if (equipped === "axe" && axeImg.complete) {
+        ctx.save();
+        ctx.translate(canvas.width - 220, canvas.height - 140);
+        ctx.rotate(-0.6);
+        ctx.drawImage(axeImg, -100, -160, 220, 220);
+        ctx.restore();
+      }
+
+      if (equipped === "sack" && sackImg.complete) {
+        ctx.save();
+        ctx.translate(canvas.width - 200, canvas.height - 160);
+        ctx.rotate(-0.4);
+        ctx.drawImage(sackImg, -90, -140, 200, 200);
+        ctx.restore();
+      }
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
